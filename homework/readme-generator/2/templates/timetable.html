@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}我的課表{% endblock %}
+{% block heading %}我的課表{% endblock %}
+{% block subheading %}114-1 學期{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="tt table-wrap"><table>
+    <tr><th>節次</th>{% for i in range(1,6) %}<th>{{ weekdays[i] }}</th>{% endfor %}</tr>
+    {% for p in range(1,11) %}
+    <tr><th>第 {{ p }} 節</th>
+      {% for wd in range(1,6) %}
+        {% set c = grid.get((wd,p)) %}
+        <td>{% if c %}<div class="tt-cell" style="height:100%"><strong>{{ c.name }}</strong><small>{{ c.code }} · {{ c.classroom }}</small></div>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="muted small" style="margin-top:12px">課表依目前已選課程自動生成，在選課頁面加退選後即時更新。</p>
+</div>
+{% endblock %}

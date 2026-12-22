@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登入｜國立金門大學校務系統</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark large">金</div>
+      <h1>國立金門大學</h1>
+      <p>校務資訊系統 NQU Academic Affairs System</p>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" class="form">
+      <label>帳號
+        <input name="username" required autocomplete="username" placeholder="學號／教師編號／admin">
+      </label>
+      <label>密碼
+        <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">登入系統</button>
+    </form>
+    <div class="demo-box">
+      <strong>示範帳號（點選快速填入）</strong>
+      <button type="button" class="demo-account" data-user="admin" data-pass="admin123">管理員 admin / admin123</button>
+      <button type="button" class="demo-account" data-user="t001" data-pass="teacher123">教師 t001 / teacher123</button>
+      <button type="button" class="demo-account" data-user="1120001" data-pass="student123">學生 1120001 / student123</button>
+    </div>
+    <p class="login-note">本系統為教學示範專案，請勿輸入真實個資或正式密碼。</p>
+  </main>
+<script>
+document.querySelectorAll('.demo-account').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelector('[name="username"]').value = b.dataset.user;
+    document.querySelector('[name="password"]').value = b.dataset.pass;
+  });
+});
+</script>
+</body>
+</html>

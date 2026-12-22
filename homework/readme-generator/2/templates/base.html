@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}校務系統{% endblock %}｜國立金門大學</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">金</div>
+      <div>
+        <strong>國立金門大學</strong>
+        <span>校務資訊系統</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">🏠 首頁總覽</a>
+      {% if session.role in ('admin','teacher') %}
+      <a href="{{ url_for('students_list') }}">🎓 學生名單</a>
+      {% endif %}
+      {% if session.role == 'admin' %}
+      <a href="{{ url_for('teachers_list') }}">👩‍🏫 教師管理</a>
+      {% endif %}
+      <a href="{{ url_for('courses_list') }}">📚 課程查詢</a>
+      {% if session.role == 'student' %}
+      <a href="{{ url_for('enroll') }}">🖱️ 網路選課</a>
+      <a href="{{ url_for('timetable') }}">🗓️ 我的課表</a>
+      <a href="{{ url_for('transcript') }}">📜 成績單查詢</a>
+      {% endif %}
+      {% if session.role in ('teacher','admin') %}
+      <a href="{{ url_for('grades_input') }}">✏️ 成績登錄</a>
+      {% endif %}
+      <a href="{{ url_for('leave') }}">🤒 請假申請{% if session.role != 'student' %}／審核{% endif %}</a>
+      <a href="{{ url_for('announcements') }}">📢 校務公告</a>
+      {% if session.role in ('admin','teacher') %}
+      <a href="{{ url_for('statistics') }}">📊 校務統計</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <span class="avatar">{{ session.display_name[:1] if session.display_name else '?' }}</span>
+        <div>
+          <strong>{{ session.display_name }}</strong>
+          <small>{% if session.role=='admin' %}系統管理員{% elif session.role=='teacher' %}教師{% else %}學生{% endif %}</small>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('logout') }}">
+        <button class="btn btn-ghost btn-block" type="submit">登出系統</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>{% block heading %}校務系統{% endblock %}</h1>
+        <p>{% block subheading %}{% endblock %}</p>
+      </div>
+      <span class="badge badge-gold">114 學年度第 1 學期</span>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+    <footer class="footer">國立金門大學 校務資訊系統（教學示範專案）· 資料為虛構示範資料，與正式系統無關</footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

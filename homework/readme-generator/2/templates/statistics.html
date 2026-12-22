@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}校務統計{% endblock %}
+{% block heading %}校務統計{% endblock %}
+{% block subheading %}各學系開課與選課概況、成績分佈（114-1）{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <section class="card">
+    <h3>各學系選課人次</h3>
+    {% for r in dept_rows %}
+    <div class="bar-row">
+      <span class="small">{{ r.dept }}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:{{ (r.enroll_n*100/max_enroll)|int }}%"></div></div>
+      <span class="small muted">{{ r.enroll_n }} 人次 · {{ r.course_n }} 門課</span>
+    </div>
+    {% else %}<p class="empty">尚無資料。</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <h3>成績分佈（已登錄成績）</h3>
+    {% for label, n in buckets.items() %}
+    <div class="bar-row">
+      <span class="small">{{ label }}</span>
+      <div class="bar-track"><div class="bar-fill gold" style="width:{{ (n*100/max_bucket)|int }}%"></div></div>
+      <span class="small muted">{{ n }} 筆</span>
+    </div>
+    {% endfor %}
+    <h3 style="margin-top:22px">各學院學生人數</h3>
+    {% for r in college_rows %}
+    <div class="bar-row">
+      <span class="small">{{ r.college or '未分類' }}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:{{ (r.c*100/(college_rows[0].c if college_rows else 1))|int }}%"></div></div>
+      <span class="small muted">{{ r.c }} 人</span>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+<div class="card" style="margin-top:16px">
+  <h3>資料匯出</h3>
+  <div class="actions">
+    {% if session.role=='admin' %}
+    <a class="btn" href="{{ url_for('export_students') }}">學生名單 CSV</a>
+    <a class="btn" href="{{ url_for('export_courses') }}">課程清單 CSV</a>
+    {% endif %}
+    <a class="btn" href="{{ url_for('export_grades') }}">成績資料 CSV</a>
+  </div>
+</div>
+{% endblock %}

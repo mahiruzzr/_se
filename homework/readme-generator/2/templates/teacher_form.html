@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}新增教師{% endblock %}
+{% block heading %}新增教師{% endblock %}
+{% block content %}
+<div class="card">
+<form class="form" method="post">
+  <div class="form-grid">
+    <label>教師編號 *<input name="teacher_no" required placeholder="例：T011（登入帳號為小寫 t011）"></label>
+    <label>姓名 *<input name="name" required></label>
+    <label>學系 *
+      <select name="dept" required><option value="">請選擇</option>
+      {% for d in depts %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select></label>
+    <label>職稱
+      <select name="title"><option>講師</option><option>助理教授</option><option>副教授</option><option>教授</option></select></label>
+    <label>Email<input name="email" type="email"></label>
+    <label>電話<input name="phone"></label>
+  </div>
+  <p class="muted small">新增後自動建立教師帳號（預設密碼 teacher123）。</p>
+  <div class="actions"><button class="btn btn-primary" type="submit">儲存</button><a class="btn" href="{{ url_for('teachers_list') }}">取消</a></div>
+</form>
+</div>
+{% endblock %}

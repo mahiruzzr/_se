@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}成績登錄{% endblock %}
+{% block heading %}成績登錄{% endblock %}
+{% block subheading %}選擇課程後逐筆登錄學生分數（0–100），教師僅能登錄自己課程{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:16px">
+  <div class="toolbar" style="margin:0">
+    <label class="grow">課程
+      <select onchange="location.href='{{ url_for('grades_input') }}?course_id='+this.value">
+        <option value="">請選擇課程</option>
+        {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if selected and selected.id==c.id }}>{{ c.code }} {{ c.name }}（已選 {{ c.ec }} 人）</option>{% endfor %}
+      </select>
+    </label>
+    <a class="btn" href="{{ url_for('export_grades') }}">匯出成績 CSV</a>
+  </div>
+</div>
+
+{% if selected %}
+<div class="card">
+  <h3>{{ selected.code }} {{ selected.name }}（{{ selected.credits }} 學分）</h3>
+  <div class="table-wrap"><table>
+    <tr><th>學號</th><th>姓名</th><th>學系</th><th>目前成績</th><th>登錄新成績</th></tr>
+    {% for s in roster %}
+    <tr><td>{{ s.student_no }}</td><td><strong>{{ s.name }}</strong></td><td class="small">{{ s.dept }}</td>
+      <td>{% if s.score is not none %}{{ s.score|int }}{% else %}<span class="muted">未登錄</span>{% endif %}</td>
+      <td><form class="inline" method="post" action="{{ url_for('grades_update', eid=s.eid) }}">
+        <input class="score-input" name="score" type="number" step="0.1" min="0" max="100" value="{{ s.score if s.score is not none }}" placeholder="0–100">
+        <button class="btn btn-sm btn-primary" type="submit">儲存</button>
+      </form></td></tr>
+    {% else %}<tr><td colspan="5" class="empty">此課程尚無選課學生。</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% else %}
+<div class="card"><p class="empty">請先選擇一門課程以登錄成績。</p></div>
+{% endif %}
+{% endblock %}

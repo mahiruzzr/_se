@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ course.name }}{% endblock %}
+{% block heading %}{{ course.name }}{% endblock %}
+{% block subheading %}課號 {{ course.code }} · {{ course.semester }} 學期{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <section class="card">
+    <h3>課程資訊</h3>
+    <dl class="kv">
+      <dt>開課單位</dt><dd>{{ course.college }} {{ course.dept }}</dd>
+      <dt>授課教師</dt><dd>{{ course.teacher_name or '未指派' }}</dd>
+      <dt>學分／時數</dt><dd>{{ course.credits }} 學分 · {{ course.hours }} 小時</dd>
+      <dt>上課時間</dt><dd>{{ weekdays.get(course.weekday) }} 第 {{ course.period }}–{{ course.period_end }} 節</dd>
+      <dt>教室</dt><dd>{{ course.classroom or '—' }}</dd>
+      <dt>人數上限</dt><dd>{{ roster|length }} / {{ course.capacity }} 人（餘額 {{ course.capacity - roster|length }}）</dd>
+      <dt>課程性質</dt><dd><span class="badge badge-blue">{{ course.course_type }}</span></dd>
+    </dl>
+    {% if course.description %}<h3 style="margin-top:18px">課程內容</h3><p>{{ course.description }}</p>{% endif %}
+    <div class="actions" style="margin-top:16px">
+      {% if session.role=='student' %}
+      <a class="btn btn-primary" href="{{ url_for('enroll') }}">前往選課</a>
+      {% endif %}
+      {% if session.role=='admin' %}
+      <a class="btn" href="{{ url_for('course_edit', cid=course.id) }}">編輯課程</a>
+      <a class="btn" href="{{ url_for('grades_input', course_id=course.id) }}">成績登錄</a>
+      {% endif %}
+      {% if session.role=='teacher' %}
+      <a class="btn" href="{{ url_for('grades_input', course_id=course.id) }}">成績登錄</a>
+      {% endif %}
+      <a class="btn" href="{{ url_for('courses_list') }}">回課程列表</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>修課學生名單（{{ roster|length }} 人）</h3>
+    {% if session.role=='student' %}
+      <p class="muted">為保護個資，學生身分無法查看完整修課名單。</p>
+    {% elif roster %}
+    <div class="table-wrap"><table>
+      <tr><th>學號</th><th>姓名</th><th>學系</th><th>成績</th></tr>
+      {% for s in roster %}
+      <tr><td>{{ s.student_no }}</td><td>{{ s.name }}</td><td class="small">{{ s.dept }}</td>
+      <td>{% if s.score is not none %}{{ s.score|int }} <span class="badge badge-blue">{{ grade_point(s.score)[1] }}</span>{% else %}<span class="muted">未登錄</span>{% endif %}</td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="empty">尚無學生選修此課程。</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}請假申請{% endblock %}
+{% block heading %}請假申請{% endblock %}
+{% block subheading %}{% if user.role=='student' %}填寫後送出，待任課教師或教務單位審核{% else %}審核全校學生請假申請{% endif %}{% endblock %}
+{% block content %}
+
+{% if user.role=='student' %}
+<div class="card" style="margin-bottom:16px">
+  <form class="form" method="post">
+    <div class="form-grid">
+      <label>假別
+        <select name="leave_type"><option>事假</option><option>病假</option><option>公假</option><option>喪假</option></select></label>
+      <label>起始日期<input name="start_date" type="date" required></label>
+      <label>結束日期<input name="end_date" type="date" required></label>
+    </div>
+    <label>請假事由<textarea name="reason" rows="2" placeholder="請簡述事由"></textarea></label>
+    <div><button class="btn btn-primary" type="submit">送出申請</button></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>申請紀錄（{{ rows|length }} 筆）</h3>
+  <div class="table-wrap"><table>
+    <tr>{% if user.role!='student' %}<th>學生</th>{% endif %}<th>假別</th><th>日期</th><th>事由</th><th>狀態</th><th>審核人</th>{% if user.role!='student' %}<th>操作</th>{% endif %}</tr>
+    {% for l in rows %}
+    <tr>
+      {% if user.role!='student' %}<td><strong>{{ l.student_name }}</strong><br><span class="muted small">{{ l.student_no }} · {{ l.dept }}</span></td>{% endif %}
+      <td><span class="badge badge-blue">{{ l.leave_type }}</span></td>
+      <td class="small">{{ l.start_date }} ～ {{ l.end_date }}</td>
+      <td>{{ l.reason or '—' }}</td>
+      <td><span class="badge {% if l.status=='已准假' %}badge-green{% elif l.status=='已駁回' %}badge-red{% else %}badge-amber{% endif %}">{{ l.status }}</span></td>
+      <td class="small">{{ l.reviewed_by or '—' }}</td>
+      {% if user.role!='student' %}
+      <td>{% if l.status=='待審核' %}
+        <div class="actions">
+          <form class="inline" method="post" action="{{ url_for('leave_review', lid=l.id) }}"><input type="hidden" name="action" value="approve"><button class="btn btn-sm btn-primary" type="submit">准假</button></form>
+          <form class="inline" method="post" action="{{ url_for('leave_review', lid=l.id) }}" data-confirm="確定駁回此請假申請？"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-danger" type="submit">駁回</button></form>
+        </div>
+        {% else %}<span class="muted small">已處理</span>{% endif %}</td>
+      {% endif %}
+    </tr>
+    {% else %}<tr><td colspan="7" class="empty">尚無請假紀錄。</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}首頁總覽{% endblock %}
+{% block heading %}您好，{{ user.display_name }}{% endblock %}
+{% block subheading %}
+  {% if user.role=='admin' %}全校校務概況一覽{% elif user.role=='teacher' %}您的課程與班級概況{% else %}您的學習概況與最新公告{% endif %}
+{% endblock %}
+{% block content %}
+
+<div class="grid grid-4">
+  {% if user.role=='student' %}
+    <div class="card stat-card"><div class="label">已修學分（嘗試）</div><div class="num">{{ summary.credits }}</div><div class="muted small">已取得 {{ summary.earned }} 學分</div></div>
+    <div class="card stat-card"><div class="label">學期 GPA（4.3 制）</div><div class="num">{{ summary.gpa if summary.gpa is not none else '—' }}</div><div class="muted small">平均 {{ summary.avg if summary.avg is not none else '—' }}</div></div>
+  {% else %}
+    <div class="card stat-card"><div class="label">在籍學生</div><div class="num">{{ stats.students }}</div></div>
+    <div class="card stat-card"><div class="label">專任教師</div><div class="num">{{ stats.teachers }}</div></div>
+    <div class="card stat-card"><div class="label">本學期課程</div><div class="num">{{ stats.courses }}</div><div class="muted small">本學期選課人次 {{ stats.enrollments }}</div></div>
+  {% endif %}
+  <div class="card stat-card"><div class="label">待審核請假</div><div class="num gold">{{ stats.pending_leaves }}</div><a class="small" href="{{ url_for('leave') }}">前往處理 →</a></div>
+  <div class="card stat-card"><div class="label">校務公告</div><div class="num">{{ stats.announcements }}</div><a class="small" href="{{ url_for('announcements') }}">查看全部 →</a></div>
+</div>
+
+<div class="grid grid-2" style="margin-top:16px">
+  {% if user.role=='admin' %}
+  <section class="card">
+    <h3>系統管理快捷</h3>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('student_create') }}">＋ 新增學生</a>
+      <a class="btn" href="{{ url_for('teacher_create') }}">＋ 新增教師</a>
+      <a class="btn" href="{{ url_for('course_create') }}">＋ 新增課程</a>
+      <a class="btn" href="{{ url_for('statistics') }}">校務統計報表</a>
+    </div>
+    <p class="muted small" style="margin-top:14px">學生／課程資料可匯出 CSV 備份（學生清單頁、課程查詢頁）。</p>
+  </section>
+  {% elif user.role=='teacher' %}
+  <section class="card">
+    <h3>我教授的課程（{{ my_courses|length }} 門）</h3>
+    {% if my_courses %}
+    <div class="table-wrap"><table>
+      <tr><th>課號</th><th>課程名稱</th><th>時間</th><th>已選人數</th><th></th></tr>
+      {% for c in my_courses %}
+      <tr><td>{{ c.code }}</td><td><a href="{{ url_for('course_detail', cid=c.id) }}">{{ c.name }}</a></td>
+      <td>星期{{ c.weekday }} 第{{ c.period }}–{{ c.period_end }}節</td><td>{{ c.ec }} / {{ c.capacity }}</td>
+      <td><a class="btn btn-sm" href="{{ url_for('grades_input', course_id=c.id) }}">成績登錄</a></td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="empty">目前尚未指派課程。</p>{% endif %}
+  </section>
+  {% else %}
+  <section class="card">
+    <h3>我選修的課程</h3>
+    {% if my_rows %}
+    <div class="table-wrap"><table>
+      <tr><th>課程名稱</th><th>學分</th><th>時間</th><th>成績</th></tr>
+      {% for r in my_rows %}
+      <tr><td><a href="{{ url_for('course_detail', cid=r.id) }}">{{ r.name }}</a></td><td>{{ r.credits }}</td>
+      <td>星期{{ r.weekday }} 第{{ r.period }}–{{ r.period_end }}節</td>
+      <td>{{ r.score if r.score is not none else '未登錄' }}</td></tr>
+      {% endfor %}
+    </table></div>
+    <p><a href="{{ url_for('enroll') }}">前往網路選課 →</a> · <a href="{{ url_for('timetable') }}">我的課表 →</a></p>
+    {% else %}
+      <p class="empty">尚未選課。<a href="{{ url_for('enroll') }}">立即選課去</a></p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h3>📢 最新校務公告</h3>
+    {% for a in announcements %}
+      <div class="announce-item">
+        {% if a.pinned %}<span class="badge badge-red">置頂</span> {% endif %}
+        <strong>{{ a.title }}</strong>
+        <div class="muted small">{{ a.author }} · {{ a.created_at }}</div>
+      </div>
+    {% else %}<p class="empty">尚無公告。</p>{% endfor %}
+    <p><a href="{{ url_for('announcements') }}">所有公告 →</a></p>
+  </section>
+</div>
+{% endblock %}

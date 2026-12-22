@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ '編輯學生' if student else '新增學生' }}{% endblock %}
+{% block heading %}{{ '編輯學生' if student else '新增學生' }}{% endblock %}
+{% block content %}
+<div class="card">
+<form class="form" method="post">
+  <div class="form-grid">
+    <label>學號 *<input name="student_no" required value="{{ student.student_no if student else '' }}" placeholder="例：1140001"></label>
+    <label>姓名 *<input name="name" required value="{{ student.name if student else '' }}"></label>
+    <label>學系 *
+      <select name="dept" required><option value="">請選擇</option>
+      {% for d in depts %}<option value="{{ d }}" {{ 'selected' if student and student.dept==d }}>{{ d }}</option>{% endfor %}
+      </select></label>
+    <label>年級
+      <select name="grade">{% for g in [1,2,3,4] %}<option value="{{ g }}" {{ 'selected' if student and student.grade==g }}>{{ g }} 年級</option>{% endfor %}</select></label>
+    <label>班級<input name="class_name" value="{{ student.class_name if student else '' }}" placeholder="例：資工1甲"></label>
+    <label>導師<input name="advisor" value="{{ student.advisor if student else '' }}"></label>
+    <label>Email<input name="email" type="email" value="{{ student.email if student else '' }}"></label>
+    <label>電話<input name="phone" value="{{ student.phone if student else '' }}"></label>
+    <label>入學學年度<input name="enrollment_year" type="number" value="{{ student.enrollment_year if student else 114 }}"></label>
+    {% if student %}<label>就讀狀態
+      <select name="status">{% for s in ['在學','休學','退學','畢業'] %}<option {{ 'selected' if student.status==s }}>{{ s }}</option>{% endfor %}</select></label>{% endif %}
+  </div>
+  {% if not student %}<p class="muted small">新增後系統會自動建立學生登入帳號（帳號＝學號，預設密碼 student123，首次登入後請提醒學生更改）。</p>{% endif %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">儲存</button>
+    <a class="btn" href="{{ url_for('students_list') }}">取消</a>
+  </div>
+</form>
+</div>
+{% endblock %}

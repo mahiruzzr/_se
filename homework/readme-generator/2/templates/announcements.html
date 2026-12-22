@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}校務公告{% endblock %}
+{% block heading %}校務公告{% endblock %}
+{% block subheading %}教務處與各單位最新公告{% endblock %}
+{% block content %}
+
+{% if user.role=='admin' %}
+<div class="card" style="margin-bottom:16px">
+  <h3>發布公告</h3>
+  <form class="form" method="post">
+    <label>標題<input name="title" required placeholder="公告標題"></label>
+    <label>內容<textarea name="content" rows="3" required placeholder="公告內容"></textarea></label>
+    <div class="form-grid">
+      <label>發布單位<input name="author" value="教務處"></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:22px"><input type="checkbox" name="pinned" value="1"> 置頂公告</label>
+    </div>
+    <div><button class="btn btn-primary" type="submit">發布公告</button></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  {% for a in rows %}
+  <div class="announce-item">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+      <div>
+        {% if a.pinned %}<span class="badge badge-red">置頂</span> {% endif %}
+        <strong style="font-size:17px">{{ a.title }}</strong>
+        <div class="muted small" style="margin:4px 0">{{ a.author }} · {{ a.created_at }}</div>
+        <p style="margin:6px 0 0">{{ a.content }}</p>
+      </div>
+      {% if user.role=='admin' %}
+      <form class="inline" method="post" action="{{ url_for('announcement_delete', aid=a.id) }}" data-confirm="確定刪除此公告？">
+        <button class="btn btn-sm btn-danger" type="submit">刪除</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}<p class="empty">尚無公告。</p>{% endfor %}
+</div>
+{% endblock %}
